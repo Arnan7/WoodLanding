@@ -20,7 +20,21 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: 6rem;
+    scroll-padding-top: calc(6rem + env(safe-area-inset-top, 0px));
+  }
+
+  /* Minimum hit areas: 24px for pointers, 44px for touch. Wrapping labels get
+     the size so small checkboxes/radios stay easy to hit. */
+  :where(button, select, textarea, input:not([type="checkbox"], [type="radio"]), nav a, label:has(input[type="checkbox"], input[type="radio"])) {
+    min-block-size: 24px;
+    min-inline-size: 24px;
+  }
+
+  @media (pointer: coarse) {
+    :where(button, select, textarea, input:not([type="checkbox"], [type="radio"]), nav a, label:has(input[type="checkbox"], input[type="radio"])) {
+      min-block-size: 44px;
+      min-inline-size: 44px;
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -171,12 +185,19 @@
   }
 
   .field:focus {
-    outline: none;
     border-bottom-color: var(--color-clay);
+  }
+
+  /* Keep the keyboard focus ring: :focus-visible only, so a mouse click on the
+     field doesn't draw a ring while keyboard users still get a 3:1 indicator. */
+  .field:focus-visible {
+    outline: 2px solid var(--color-clay);
+    outline-offset: 3px;
   }
 
   .field-label {
     display: block;
+    margin-block-end: 0.4rem;
     font-size: 0.6875rem;
     font-weight: 500;
     letter-spacing: 0.18em;
@@ -205,6 +226,7 @@
   .site-header {
     background: var(--color-bone);
     border-bottom: 1px solid transparent;
+    padding-block-start: env(safe-area-inset-top, 0px);
     transition: border-color 0.3s ease;
   }
 
@@ -252,7 +274,7 @@
     max-height: none;
     margin: 0;
     border: 0;
-    padding: 0;
+    padding: env(safe-area-inset-top, 0px) 0 0;
     background: var(--color-bone);
     color: var(--color-ink);
     overflow-y: auto;
@@ -268,23 +290,115 @@
   dialog:modal {
     overscroll-behavior: contain;
   }
+
+  /* Project cards: the image is a real button, so zoom follows hover *and* focus. */
+  .project-card__media img {
+    transition: transform 0.7s ease-out;
+  }
+
+  .project-card:has(.project-card__media:is(:hover, :focus-visible)) img {
+    transform: scale(1.03);
+  }
+
+  .lightbox {
+    width: min(60rem, calc(100vw - 2rem));
+    max-width: none;
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    border: 1px solid var(--color-line);
+    padding: 1.5rem;
+    background: var(--color-bone);
+    color: var(--color-ink);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .lightbox::backdrop {
+    background: rgb(33 27 22 / 0.6);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  .lightbox__media img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 65dvh;
+    object-fit: contain;
+  }
 }
 
 @layer utilities {
   .marquee {
-    overflow: hidden;
+    display: flex;
     border-block: 1px solid var(--color-line);
     background: var(--color-bone);
+  }
+
+  /* The track scrolls inside its own viewport; the button is a sibling, so text
+     can never run underneath it. Masks soften both clipped edges. */
+  .marquee__viewport {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 4%, #000 94%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 4%, #000 94%, transparent);
   }
 
   .marquee__track {
     display: flex;
     width: max-content;
-    animation: marquee 32s linear infinite;
   }
 
-  .marquee:hover .marquee__track {
-    animation-play-state: paused;
+  .marquee__toggle {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding-inline: 1.25rem;
+    border-inline-start: 1px solid var(--color-line);
+    background: var(--color-bone);
+    color: var(--color-ink);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .marquee__toggle:hover {
+    background: var(--color-paper);
+    color: var(--color-clay);
+  }
+
+  .marquee__toggle:active {
+    scale: 0.97;
+  }
+
+  .marquee__toggle svg {
+    inline-size: 12px;
+    block-size: 12px;
+  }
+
+  .marquee__icon-play,
+  .marquee.is-paused .marquee__icon-pause {
+    display: none;
+  }
+
+  .marquee.is-paused .marquee__icon-play {
+    display: block;
+  }
+
+  /* Opt in to motion; the pause button works with keyboard and touch too. */
+  @media (prefers-reduced-motion: no-preference) {
+    .marquee__track {
+      animation: marquee 32s linear infinite;
+    }
+
+    .marquee:hover .marquee__track,
+    .marquee.is-paused .marquee__track {
+      animation-play-state: paused;
+    }
   }
 
   .marquee__item {
@@ -337,10 +451,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .marquee__track {
-      animation: none;
-    }
-
     *,
     *::before,
     *::after {

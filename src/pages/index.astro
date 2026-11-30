@@ -224,24 +224,38 @@ const marqueeItems = ['Bespoke design', 'Handcrafted in Madrid', 'Solid wood', '
               <p class="font-display text-2xl leading-none text-ink">Since 2019</p>
               <p class="mt-2 text-[9px] uppercase tracking-[0.22em] text-ink-soft">Made in Madrid</p>
             </div>
-            <p class="absolute -right-2 top-4 hidden text-[9px] uppercase tracking-[0.24em] text-ink-soft [writing-mode:vertical-rl] lg:block">
-              Workshop · Madrid
-            </p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Marquee -->
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee__track">
-        {[...marqueeItems, ...marqueeItems].map((item) => (
-          <span class="marquee__item">
-            {item}
-            <span class="text-clay">✦</span>
-          </span>
-        ))}
+    <!-- Marquee: decorative brand strip with a keyboard-accessible pause control. -->
+    <div class="marquee" id="marquee">
+      <div class="marquee__viewport">
+        <div class="marquee__track" id="marquee-track" aria-hidden="true">
+          {[...marqueeItems, ...marqueeItems].map((item) => (
+            <span class="marquee__item">
+              {item}
+              <span class="text-clay">✦</span>
+            </span>
+          ))}
+        </div>
       </div>
+      <button
+        type="button"
+        id="marquee-toggle"
+        class="marquee__toggle"
+        aria-controls="marquee-track"
+      >
+        <svg class="marquee__icon-pause" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <rect x="3" y="2" width="3.5" height="12" rx="0.5" />
+          <rect x="9.5" y="2" width="3.5" height="12" rx="0.5" />
+        </svg>
+        <svg class="marquee__icon-play" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M4 2.5v11l9-5.5z" />
+        </svg>
+        <span id="marquee-toggle-label">Pause</span>
+      </button>
     </div>
 
     <!-- Services -->
@@ -329,18 +343,26 @@ const marqueeItems = ['Bespoke design', 'Handcrafted in Madrid', 'Solid wood', '
         </div>
 
         <div class="mt-12 grid gap-6 md:grid-cols-12 md:gap-8">
-          <figure class="group md:col-span-7" data-reveal>
-            <div class="overflow-hidden bg-line">
+          <article class="project-card group md:col-span-7" data-reveal>
+            <button
+              type="button"
+              class="project-card__media block w-full overflow-hidden bg-line text-left"
+              data-project-trigger
+              data-project-title="Elegant dining set"
+              data-project-meta="Dining · Madrid · 2024"
+              data-project-desc="A custom table and chairs in solid oak, designed for long family lunches."
+              aria-label="View project: Elegant dining set"
+            >
               <Image
                 src={mesaImg}
                 alt="Custom solid oak dining table and chairs in a classic dining room"
                 widths={[480, 768, 1184]}
                 sizes="(min-width: 768px) 58vw, 100vw"
                 quality={85}
-                class="aspect-[4/5] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                class="aspect-[4/5] w-full object-cover transition-transform duration-700 ease-out"
               />
-            </div>
-            <figcaption class="mt-5 flex items-start justify-between gap-6">
+            </button>
+            <div class="mt-5 flex items-start justify-between gap-6">
               <div>
                 <p class="eyebrow">Dining · Madrid</p>
                 <h3 class="mt-2 text-2xl">Elegant dining set</h3>
@@ -349,43 +371,59 @@ const marqueeItems = ['Bespoke design', 'Handcrafted in Madrid', 'Solid wood', '
                 </p>
               </div>
               <span class="mt-1 text-[10px] uppercase tracking-[0.2em] text-ink-soft">2024</span>
-            </figcaption>
-          </figure>
+            </div>
+          </article>
 
           <div class="flex flex-col gap-6 md:col-span-5 md:gap-8">
-            <figure class="group" data-reveal style="--reveal-delay: 100ms">
-              <div class="overflow-hidden bg-line">
+            <article class="project-card group" data-reveal style="--reveal-delay: 100ms">
+              <button
+                type="button"
+                class="project-card__media block w-full overflow-hidden bg-line text-left"
+                data-project-trigger
+                data-project-title="Outdoor lounge set"
+                data-project-meta="Terrace · Madrid"
+                data-project-desc="Solid wood sofa and coffee table on an outdoor terrace."
+                aria-label="View project: Outdoor lounge set"
+              >
                 <Image
                   src={muebleImg}
                   alt="Solid wood sofa and coffee table on an outdoor terrace"
                   widths={[480, 768, 997]}
                   sizes="(min-width: 768px) 40vw, 100vw"
                   quality={85}
-                  class="aspect-square w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                  class="aspect-square w-full object-cover transition-transform duration-700 ease-out"
                 />
-              </div>
-              <figcaption class="mt-4">
+              </button>
+              <div class="mt-4">
                 <p class="eyebrow">Terrace · Madrid</p>
                 <h3 class="mt-2 text-xl">Outdoor lounge set</h3>
-              </figcaption>
-            </figure>
+              </div>
+            </article>
 
-            <figure class="group" data-reveal style="--reveal-delay: 180ms">
-              <div class="overflow-hidden bg-line">
+            <article class="project-card group" data-reveal style="--reveal-delay: 180ms">
+              <button
+                type="button"
+                class="project-card__media block w-full overflow-hidden bg-line text-left"
+                data-project-trigger
+                data-project-title="Custom wardrobe solution"
+                data-project-meta="Wardrobe · Madrid"
+                data-project-desc="Bespoke wooden wardrobe with built-in storage."
+                aria-label="View project: Custom wardrobe solution"
+              >
                 <Image
                   src={armarioImg}
                   alt="Bespoke wooden wardrobe with built-in storage"
                   widths={[480, 612]}
                   sizes="(min-width: 768px) 40vw, 100vw"
                   quality={85}
-                  class="aspect-[3/2] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                  class="aspect-[3/2] w-full object-cover transition-transform duration-700 ease-out"
                 />
-              </div>
-              <figcaption class="mt-4">
+              </button>
+              <div class="mt-4">
                 <p class="eyebrow">Wardrobe · Madrid</p>
                 <h3 class="mt-2 text-xl">Custom wardrobe solution</h3>
-              </figcaption>
-            </figure>
+              </div>
+            </article>
           </div>
         </div>
 
@@ -399,6 +437,27 @@ const marqueeItems = ['Bespoke design', 'Handcrafted in Madrid', 'Solid wood', '
         </div>
       </div>
     </section>
+
+    <!-- Project lightbox: native modal that reuses the clicked card's image. -->
+    <dialog id="project-lightbox" class="lightbox" aria-labelledby="lightbox-title">
+      <div class="flex items-center justify-between gap-6">
+        <h1 id="lightbox-title" class="text-2xl">Project</h1>
+        <button
+          id="lightbox-close"
+          type="button"
+          class="grid h-11 w-11 place-items-center border border-line text-ink"
+          aria-label="Close project"
+          autofocus
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <div class="lightbox__media mt-6 bg-line"></div>
+      <p id="lightbox-meta" class="eyebrow mt-6"></p>
+      <p id="lightbox-desc" class="mt-2 text-sm text-ink-soft"></p>
+    </dialog>
 
     <!-- Testimonials -->
     <section id="testimonials" class="bg-espresso py-24 text-bone md:py-32">
